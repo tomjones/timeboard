@@ -1,0 +1,282 @@
+<UserControl x:Class="Timeboard.Config.ConfigView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="clr-namespace:Timeboard.Core"
+             UseLayoutRounding="True"
+             MinWidth="736" MinHeight="420">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/Timeboard;component/Config/ConfigStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Border Background="{StaticResource Brush.WindowBackground}"
+            TextElement.FontFamily="{StaticResource Font.Ui}"
+            TextElement.FontSize="13"
+            TextElement.Foreground="{StaticResource Brush.Text}"
+            TextOptions.TextFormattingMode="Display">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Live preview: the real board, clipped to a rounded panel (clip set in code).
+                 240 DIP at the designed size; code shrinks it when the window has to be shorter. -->
+            <Grid x:Name="PreviewPanel" Grid.Row="0" Height="240" Margin="20,20,20,0">
+                <Border x:Name="PreviewHost" Background="#111114" />
+                <Border CornerRadius="8" BorderThickness="1" BorderBrush="#1F000000" IsHitTestVisible="False" />
+                <!-- Kept within the board's bottom margin (it fills at most 82% of the panel height). -->
+                <Border x:Name="PreviewNote" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,6,5"
+                        Height="16" Padding="7,0,7,1" CornerRadius="8"
+                        IsHitTestVisible="False" Visibility="Collapsed">
+                    <TextBlock x:Name="PreviewNoteText" FontSize="11" VerticalAlignment="Center" />
+                </Border>
+            </Grid>
+
+            <Grid Grid.Row="1" Margin="20,16,20,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="5*" MinWidth="280" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="6*" MinWidth="400" />
+                </Grid.ColumnDefinitions>
+
+                <!-- ===== Cities ===== -->
+                <Border Grid.Column="0" Style="{StaticResource Card}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="0" Style="{StaticResource CardHeader}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Cities" Style="{StaticResource Text.CardTitle}" />
+                                <TextBlock x:Name="CountText" Grid.Column="1" Style="{StaticResource Text.Secondary}"
+                                           VerticalAlignment="Center" Margin="8,2,8,0" />
+                                <Button x:Name="AddButton" Grid.Column="2" Style="{StaticResource Button.Secondary}"
+                                        MinWidth="0" Padding="10,0,12,0" Click="OnAddCity"
+                                        AutomationProperties.Name="Add city">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE710;" FontFamily="{StaticResource Font.Icons}" FontSize="11"
+                                                   VerticalAlignment="Center" Margin="0,1,7,0" />
+                                        <TextBlock Text="Add city…" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <Grid Grid.Row="1">
+                            <TextBlock x:Name="EmptyCitiesText" Style="{StaticResource Text.Helper}"
+                                       TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Margin="24,0" Visibility="Collapsed"
+                                       Text="No cities yet. The board will show your local time until you add one." />
+                            <ListBox x:Name="CitiesList" Style="{StaticResource PlainList}"
+                                     ItemContainerStyle="{StaticResource ListItem}"
+                                     AutomationProperties.Name="Cities"
+                                     TextSearch.TextPath="Label"
+                                     SelectionMode="Single"
+                                     SelectionChanged="OnCitySelectionChanged"
+                                     PreviewKeyDown="OnCitiesListPreviewKeyDown"
+                                     PreviewGotKeyboardFocus="OnCitiesListPreviewGotKeyboardFocus">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ToolTip="{Binding ZoneName}" ToolTipService.InitialShowDelay="900">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBox Style="{StaticResource TextBox.Inline}"
+                                                         Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}"
+                                                         Tag="{Binding FallbackLabel}"
+                                                         MaxLength="{x:Static core:ZoneEntry.MaxLabelLength}"
+                                                         FontWeight="SemiBold"
+                                                         IsTabStop="False"
+                                                         AutomationProperties.Name="City label"
+                                                         GotKeyboardFocus="OnLabelGotKeyboardFocus"
+                                                         PreviewKeyDown="OnLabelPreviewKeyDown"
+                                                         LostKeyboardFocus="OnLabelLostKeyboardFocus" />
+                                                <TextBlock Text="{Binding Details}" Style="{StaticResource Text.Secondary}"
+                                                           Margin="9,0,0,1" />
+                                            </StackPanel>
+                                            <Border Grid.Column="1" Style="{StaticResource Pill}" Margin="8,0,0,0"
+                                                    Visibility="{Binding IsLocal, Converter={StaticResource BoolToVisibility}}"
+                                                    ToolTip="This PC's time zone">
+                                                <TextBlock Text="Local" />
+                                            </Border>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+
+                        <Border Grid.Row="2" BorderBrush="{StaticResource Brush.Divider}"
+                                BorderThickness="0,1,0,0" Padding="16,4,6,4">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button x:Name="MoveUpButton" Style="{StaticResource Button.Icon}" Content="&#xE74A;"
+                                            ToolTip="Move up (Alt+Up)" AutomationProperties.Name="Move up" Click="OnMoveUp" />
+                                    <Button x:Name="MoveDownButton" Style="{StaticResource Button.Icon}" Content="&#xE74B;"
+                                            ToolTip="Move down (Alt+Down)" AutomationProperties.Name="Move down" Click="OnMoveDown" />
+                                    <Button x:Name="RemoveButton" Style="{StaticResource Button.Icon}" Content="&#xE74D;"
+                                            ToolTip="Remove (Delete)" AutomationProperties.Name="Remove" Click="OnRemove" />
+                                </StackPanel>
+                                <TextBlock x:Name="RenameHint" Text="Click a name or F2 to rename"
+                                           Style="{StaticResource Text.Secondary}" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- ===== Options: three pages behind a segmented switch, so each fits without scrolling ===== -->
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Style="{StaticResource CardHeader}" Padding="14,10,10,10">
+                            <Border Style="{StaticResource SegmentTrack}" HorizontalAlignment="Left">
+                                <StackPanel x:Name="PageChoice" Orientation="Horizontal"
+                                            AutomationProperties.Name="Settings page">
+                                    <RadioButton Style="{StaticResource Segment}" Content="Clock" Tag="Clock" />
+                                    <RadioButton Style="{StaticResource Segment}" Content="Appearance" Tag="Appearance" />
+                                    <RadioButton Style="{StaticResource Segment}" Content="Behavior" Tag="Behavior" />
+                                </StackPanel>
+                            </Border>
+                        </Border>
+                        <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                            <Grid Margin="16,6,16,12">
+
+                                <StackPanel x:Name="ClockPage">
+                                    <DockPanel Style="{StaticResource SettingRow}">
+                                        <Border DockPanel.Dock="Right" Style="{StaticResource SegmentTrack}">
+                                            <StackPanel x:Name="ClockChoice" Orientation="Horizontal"
+                                                        AutomationProperties.Name="Time format">
+                                                <RadioButton Style="{StaticResource Segment}" Content="12-hour" Tag="TwelveHour" />
+                                                <RadioButton Style="{StaticResource Segment}" Content="24-hour" Tag="TwentyFourHour" />
+                                            </StackPanel>
+                                        </Border>
+                                        <TextBlock Text="Time format" Style="{StaticResource Text.RowLabel}" />
+                                    </DockPanel>
+                                    <CheckBox x:Name="ShowSecondsToggle" Style="{StaticResource ToggleSwitch}" Content="Seconds" />
+                                    <CheckBox x:Name="ShowDayToggle" Style="{StaticResource ToggleSwitch}" Content="Weekday" />
+                                    <CheckBox x:Name="ShowDateToggle" Style="{StaticResource ToggleSwitch}" Content="Date" />
+                                    <DockPanel Style="{StaticResource SettingRow}">
+                                        <Border DockPanel.Dock="Right" Style="{StaticResource SegmentTrack}">
+                                            <StackPanel x:Name="OffsetChoice" Orientation="Horizontal"
+                                                        AutomationProperties.Name="UTC offset">
+                                                <RadioButton Style="{StaticResource Segment}" Content="None" Tag="None" />
+                                                <RadioButton Style="{StaticResource Segment}" Content="UTC" Tag="Utc"
+                                                             ToolTip="Offset from UTC" />
+                                                <RadioButton Style="{StaticResource Segment}" Content="Difference" Tag="RelativeToLocal"
+                                                             ToolTip="Hours ahead of or behind this PC" />
+                                            </StackPanel>
+                                        </Border>
+                                        <TextBlock Text="UTC offset" Style="{StaticResource Text.RowLabel}" />
+                                    </DockPanel>
+                                    <DockPanel Style="{StaticResource SettingRow}">
+                                        <Border DockPanel.Dock="Right" Style="{StaticResource SegmentTrack}">
+                                            <StackPanel x:Name="DayNightChoice" Orientation="Horizontal"
+                                                        AutomationProperties.Name="Day and night">
+                                                <RadioButton Style="{StaticResource Segment}" Content="Off" Tag="Off" />
+                                                <RadioButton Style="{StaticResource Segment}" Content="Dim nights" Tag="Dim"
+                                                             ToolTip="Cities where it is night show in gray" />
+                                                <RadioButton Style="{StaticResource Segment}" Content="Sun and moon" Tag="Icon"
+                                                             ToolTip="A sun or moon on a flap at the end of each row" />
+                                            </StackPanel>
+                                        </Border>
+                                        <TextBlock Text="Day and night" Style="{StaticResource Text.RowLabel}" />
+                                    </DockPanel>
+                                </StackPanel>
+
+                                <StackPanel x:Name="AppearancePage" Visibility="Collapsed">
+                                    <DockPanel Style="{StaticResource SettingRow}">
+                                        <Border DockPanel.Dock="Right" Style="{StaticResource SegmentTrack}">
+                                            <StackPanel x:Name="ThemeChoice" Orientation="Horizontal"
+                                                        AutomationProperties.Name="Theme">
+                                                <RadioButton Style="{StaticResource Segment}" Content="Dark" Tag="Dark" />
+                                                <RadioButton Style="{StaticResource Segment}" Content="Light" Tag="Light" />
+                                                <RadioButton Style="{StaticResource Segment}" Content="Match Windows" Tag="System"
+                                                             ToolTip="Follow the Windows app theme" />
+                                                <RadioButton Style="{StaticResource Segment}" Content="Auto" Tag="Auto"
+                                                             ToolTip="Light from 7 AM to 7 PM" />
+                                            </StackPanel>
+                                        </Border>
+                                        <TextBlock Text="Theme" Style="{StaticResource Text.RowLabel}" />
+                                    </DockPanel>
+                                    <TextBlock Text="Font" Style="{StaticResource Text.RowLabel}" Margin="0,4,0,6" />
+                                    <!-- One card per board font, filled in code so each sample is set in its own typeface. -->
+                                    <UniformGrid x:Name="FontChoice" Columns="4" Margin="-3,0,-3,2"
+                                                 AutomationProperties.Name="Font" />
+                                    <CheckBox x:Name="HighlightLocalToggle" Style="{StaticResource ToggleSwitch}"
+                                              Content="Highlight my time zone" Tag="Colors the rows of cities in this PC's time zone" />
+                                    <CheckBox x:Name="ColumnHeadersToggle" Style="{StaticResource ToggleSwitch}"
+                                              Content="Column headers" Tag="Captions such as CITY and TIME above the rows" />
+                                </StackPanel>
+
+                                <StackPanel x:Name="BehaviorPage" Visibility="Collapsed">
+                                    <DockPanel Style="{StaticResource SettingRow}">
+                                        <Border DockPanel.Dock="Right" Style="{StaticResource SegmentTrack}">
+                                            <StackPanel x:Name="FlipSpeedChoice" Orientation="Horizontal"
+                                                        AutomationProperties.Name="Flip speed">
+                                                <RadioButton Style="{StaticResource Segment}" Content="Slow" Tag="Slow" />
+                                                <RadioButton Style="{StaticResource Segment}" Content="Normal" Tag="Normal" />
+                                                <RadioButton Style="{StaticResource Segment}" Content="Fast" Tag="Fast" />
+                                            </StackPanel>
+                                        </Border>
+                                        <TextBlock Text="Flip speed" Style="{StaticResource Text.RowLabel}" />
+                                    </DockPanel>
+                                    <CheckBox x:Name="RealisticFlipsToggle" Style="{StaticResource ToggleSwitch}"
+                                              Content="Realistic flap cycling" Tag="Flaps step through each character like a real board" />
+                                    <DockPanel Style="{StaticResource SettingRow}">
+                                        <Border DockPanel.Dock="Right" Style="{StaticResource SegmentTrack}">
+                                            <StackPanel x:Name="MonitorsChoice" Orientation="Horizontal"
+                                                        AutomationProperties.Name="Multiple displays">
+                                                <RadioButton Style="{StaticResource Segment}" Content="All displays" Tag="AllDisplays" />
+                                                <RadioButton Style="{StaticResource Segment}" Content="Primary only" Tag="PrimaryOnly"
+                                                             ToolTip="Other displays stay black" />
+                                            </StackPanel>
+                                        </Border>
+                                        <TextBlock Text="Multiple displays" Style="{StaticResource Text.RowLabel}" />
+                                    </DockPanel>
+                                    <CheckBox x:Name="FillWidthToggle" Style="{StaticResource ToggleSwitch}"
+                                              Content="Fill the width" Tag="Adds blank flaps so the board spans the screen" />
+                                    <CheckBox x:Name="PixelShiftToggle" Style="{StaticResource ToggleSwitch}"
+                                              Content="Pixel shift" Tag="Moves the board slightly every minute to prevent burn-in" />
+                                </StackPanel>
+                            </Grid>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </Grid>
+
+            <!-- ===== Footer ===== -->
+            <Border Grid.Row="2" BorderBrush="{StaticResource Brush.CardBorder}" BorderThickness="0,1,0,0"
+                    Padding="10,12,20,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Button Content="Restore defaults" Style="{StaticResource Button.Subtle}" Click="OnRestoreDefaults" />
+                    <TextBlock x:Name="VersionText" Grid.Column="1" Style="{StaticResource Text.Secondary}"
+                               VerticalAlignment="Center" Margin="10,0,0,0" />
+                    <Button Grid.Column="2" Content="Cancel" IsCancel="True"
+                            Style="{StaticResource Button.Secondary}" Click="OnCancel" />
+                    <Button x:Name="OkButton" Grid.Column="3" Content="OK" IsDefault="True"
+                            Style="{StaticResource Button.Primary}" Margin="8,0,0,0" Click="OnOk" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

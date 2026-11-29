@@ -1,0 +1,26 @@
+{
+	"Version": 1,
+	"Zones": [
+		{ "Label": "New York", "TimeZoneId": "Eastern Standard Time" },
+		{ "Label": "Los Angeles", "TimeZoneId": "Pacific Standard Time" },
+		{ "Label": "London", "TimeZoneId": "GMT Standard Time" },
+		{ "Label": "Berlin", "TimeZoneId": "W. Europe Standard Time" },
+		{ "Label": "Dubai", "TimeZoneId": "Arabian Standard Time" },
+		{ "Label": "Singapore", "TimeZoneId": "Singapore Standard Time" },
+		{ "Label": "Tokyo", "TimeZoneId": "Tokyo Standard Time" },
+		{ "Label": "Sydney", "TimeZoneId": "AUS Eastern Standard Time" }
+	],
+	"ClockFormat": 0,
+	"ShowSeconds": false,
+	"Theme": 0,
+	"ShowDay": true,
+	"ShowDate": false,
+	"Offset": 0,
+	"DayNight": 1,
+	"HighlightLocal": true,
+	"ShowColumnHeaders": true,
+	"FlipSpeed": 1,
+	"RealisticFlips": true,
+	"Monitors": 0,
+	"PixelShift": true
+}

@@ -1,0 +1,59 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: dotnet build src\Timeboard\Timeboard.csproj -c Release -nologo
+
+      # Timeboard.exe, not the .scr: starting a .scr through the shell runs it as a screensaver.
+      - name: Self tests
+        shell: pwsh
+        run: |
+          $results = Join-Path $PWD 'selftest.txt'
+          $process = Start-Process -FilePath 'src\Timeboard\bin\Release\net48\Timeboard.exe' `
+            -ArgumentList '/selftest', '--out', $results -Wait -PassThru -NoNewWindow
+          Get-Content $results | Select-String -Pattern '^FAIL', 'passed' | ForEach-Object { $_.Line }
+          exit $process.ExitCode
+
+      - name: Package
+        shell: pwsh
+        run: tools\package.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Timeboard
+          path: dist\Timeboard-*.zip
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Timeboard
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          zip="Timeboard-${TAG#v}.zip"
+          test -f "$zip" || { echo "The tag $TAG does not match the built version: $(ls)"; exit 1; }
+          gh release create "$TAG" "$zip" --repo "$GITHUB_REPOSITORY" --title "Timeboard ${TAG#v}" --generate-notes

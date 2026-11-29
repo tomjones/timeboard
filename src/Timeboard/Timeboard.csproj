@@ -1,0 +1,119 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>Timeboard</AssemblyName>
+    <RootNamespace>Timeboard</RootNamespace>
+    <StartupObject>Timeboard.Program</StartupObject>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <DebugType>embedded</DebugType>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <Product>Timeboard</Product>
+    <AssemblyTitle>Timeboard Screensaver</AssemblyTitle>
+    <Description>Split-flap world clock screensaver</Description>
+    <Authors>Thomas Jones</Authors>
+    <Copyright>Copyright © 2026 Thomas Jones</Copyright>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="Exists('Assets\Timeboard.ico')">
+    <ApplicationIcon>Assets\Timeboard.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Runtime.Serialization" />
+  </ItemGroup>
+
+  <!-- The optional board fonts, embedded so the program stays a single file (see BoardFonts). -->
+  <ItemGroup>
+    <Resource Include="Assets\Fonts\*.ttf" />
+  </ItemGroup>
+
+  <!-- A screensaver is just an .exe renamed to .scr; ship the .scr. -->
+  <Target Name="CopyScreenSaver" AfterTargets="Build">
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(TargetDir)Timeboard.scr" SkipUnchangedFiles="false" />
+    <!-- Screen Saver Settings lists a screensaver by its string resource 1 (IDS_DESCRIPTION) and falls back to the
+         (often 8.3) file name without one. The SDK emits only version, icon and manifest resources. -->
+    <AddScreenSaverName File="$(TargetDir)Timeboard.scr" DisplayName="$(Product)" />
+  </Target>
+
+  <!-- Writes DisplayName as string 1 of File's string table (kernel32 UpdateResource; Windows-only, as is the app). -->
+  <UsingTask TaskName="AddScreenSaverName" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <File ParameterType="System.String" Required="true" />
+      <DisplayName ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Class" Language="cs"><![CDATA[
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using System.Text;
+using Microsoft.Build.Utilities;
+
+public sealed class AddScreenSaverName : Task
+{
+    private static readonly IntPtr RT_STRING = (IntPtr)6;
+    private const ushort LANG_NEUTRAL = 0;
+
+    public string File { get; set; }
+
+    public string DisplayName { get; set; }
+
+    public override bool Execute()
+    {
+        // String-table block 1 holds ids 0-15, each a UInt16 length followed by that many UTF-16 code units.
+        var block = new List<byte>();
+        for (int id = 0; id < 16; id++)
+        {
+            string text = id == 1 ? DisplayName : "";
+            block.AddRange(BitConverter.GetBytes((ushort)text.Length));
+            block.AddRange(Encoding.Unicode.GetBytes(text));
+        }
+
+        byte[] data = block.ToArray();
+        IntPtr update = BeginUpdateResource(File, false);
+        if (update == IntPtr.Zero)
+        {
+            return Fail("BeginUpdateResource");
+        }
+
+        if (!UpdateResource(update, RT_STRING, (IntPtr)1, LANG_NEUTRAL, data, data.Length))
+        {
+            Fail("UpdateResource");
+            EndUpdateResource(update, true);
+            return false;
+        }
+
+        return EndUpdateResource(update, false) || Fail("EndUpdateResource");
+    }
+
+    private bool Fail(string function)
+    {
+        Log.LogError("{0} failed for {1}: {2}", function, File, new Win32Exception(Marshal.GetLastWin32Error()).Message);
+        return false;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr BeginUpdateResource(string fileName, [MarshalAs(UnmanagedType.Bool)] bool deleteExistingResources);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool UpdateResource(IntPtr update, IntPtr type, IntPtr name, ushort language, byte[] data, int size);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool EndUpdateResource(IntPtr update, [MarshalAs(UnmanagedType.Bool)] bool discard);
+}
+]]></Code>
+    </Task>
+  </UsingTask>
+
+</Project>

@@ -1,0 +1,17 @@
+{
+	"Version": 1,
+	"Zones": [],
+	"ClockFormat": 0,
+	"ShowSeconds": false,
+	"Theme": 0,
+	"ShowDay": true,
+	"ShowDate": false,
+	"Offset": 0,
+	"DayNight": 1,
+	"HighlightLocal": true,
+	"ShowColumnHeaders": true,
+	"FlipSpeed": 1,
+	"RealisticFlips": true,
+	"Monitors": 0,
+	"PixelShift": true
+}

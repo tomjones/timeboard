@@ -1,0 +1,12 @@
+{
+  "Version": 1,
+  "Zones": [
+    { "Label": "🌴 Miami", "TimeZoneId": "Eastern Standard Time" },
+    { "Label": "São Paulo", "TimeZoneId": "E. South America Standard Time" },
+    { "Label": "𠮷野家", "TimeZoneId": "Tokyo Standard Time" },
+    { "Label": "abcdefghijklmno🌴", "TimeZoneId": "UTC" },
+    { "Label": "🏠 Home", "TimeZoneId": "GMT Standard Time" },
+    { "Label": "👨‍👩‍👧 Family", "TimeZoneId": "AUS Eastern Standard Time" }
+  ],
+  "ClockFormat": 1, "ShowDay": true, "ShowDate": true, "Offset": 1
+}

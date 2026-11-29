@@ -1,0 +1,12 @@
+# Build output
+bin/
+obj/
+dist/
+
+# Rendered QA images
+qa/renders/
+
+# Editors
+.vs/
+.vscode/
+*.user

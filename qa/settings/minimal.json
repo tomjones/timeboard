@@ -1,0 +1,21 @@
+{
+	"Version": 1,
+	"Zones": [
+		{ "Label": "New York", "TimeZoneId": "Eastern Standard Time" },
+		{ "Label": "London", "TimeZoneId": "GMT Standard Time" },
+		{ "Label": "Tokyo", "TimeZoneId": "Tokyo Standard Time" }
+	],
+	"ClockFormat": 1,
+	"ShowSeconds": false,
+	"Theme": 0,
+	"ShowDay": false,
+	"ShowDate": false,
+	"Offset": 0,
+	"DayNight": 0,
+	"HighlightLocal": true,
+	"ShowColumnHeaders": false,
+	"FlipSpeed": 1,
+	"RealisticFlips": true,
+	"Monitors": 0,
+	"PixelShift": true
+}

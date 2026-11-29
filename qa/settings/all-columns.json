@@ -1,0 +1,30 @@
+{
+	"Version": 1,
+	"Zones": [
+		{ "Label": "New York", "TimeZoneId": "Eastern Standard Time" },
+		{ "Label": "San Francisco", "TimeZoneId": "Pacific Standard Time" },
+		{ "Label": "St. John's", "TimeZoneId": "Newfoundland Standard Time" },
+		{ "Label": "Rio de Janeiro", "TimeZoneId": "E. South America Standard Time" },
+		{ "Label": "São Paulo", "TimeZoneId": "E. South America Standard Time" },
+		{ "Label": "London", "TimeZoneId": "GMT Standard Time" },
+		{ "Label": "Tehran", "TimeZoneId": "Iran Standard Time" },
+		{ "Label": "Mumbai", "TimeZoneId": "India Standard Time" },
+		{ "Label": "Kathmandu", "TimeZoneId": "Nepal Standard Time" },
+		{ "Label": "Tokyo", "TimeZoneId": "Tokyo Standard Time" },
+		{ "Label": "Adelaide", "TimeZoneId": "Cen. Australia Standard Time" },
+		{ "Label": "Auckland", "TimeZoneId": "New Zealand Standard Time" }
+	],
+	"ClockFormat": 0,
+	"ShowSeconds": true,
+	"Theme": 0,
+	"ShowDay": true,
+	"ShowDate": true,
+	"Offset": 1,
+	"DayNight": 1,
+	"HighlightLocal": true,
+	"ShowColumnHeaders": true,
+	"FlipSpeed": 1,
+	"RealisticFlips": true,
+	"Monitors": 0,
+	"PixelShift": true
+}
